@@ -1,0 +1,39 @@
+databases:
+  - name: caretrack-db
+    plan: free
+    databaseName: caretrack
+    user: caretrack
+
+services:
+  - type: web
+    name: caretrack-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --prefix backend && npm run db:generate --prefix backend && npm run build --prefix backend
+    startCommand: npm run db:push --prefix backend -- --skip-generate && npm run start --prefix backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: caretrack-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: EMAIL_MODE
+        value: demo
+      - key: EMAIL_FROM
+        value: CareTrack Demo <noreply@caretrack.local>
+      - key: REMINDER_JOB_ENABLED
+        value: "true"
+      - key: REMINDER_JOB_INTERVAL_MS
+        value: "60000"
+      - key: DEMO_SEED_PASSWORD
+        sync: false
